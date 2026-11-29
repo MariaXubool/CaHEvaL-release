@@ -1,0 +1,22 @@
+# internal build artifacts (script that generated this release from the private project)
+_internal/
+
+# secrets, keys, logs
+.tokenplus_key
+*.key
+*.log
+logs/
+
+# upstream corpora are never redistributed
+data/raw/
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# python
+__pycache__/
+*.pyc

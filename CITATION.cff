@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite the paper and this repository."
+title: "CaHEvaL: A Chinese Fixed-Expression Benchmark for Cultural Alignment Hallucination"
+abstract: >-
+  CaHEvaL is a Chinese fixed-expression benchmark for diagnosing Cultural Alignment Hallucination (CAH),
+  the erroneous endorsement of expressions that are linguistically plausible but lack established
+  conventional usage. It contains 300 authentic expressions (100 chengyu, 100 proverbs, 100 xiehouyu)
+  and 1,106 fabricated expressions produced by four controlled strategies (word perturbation, semantic
+  inversion, structural mimicry, cultural fabrication) and retained after screening, released together
+  with all 3,600 raw candidates, the 94 screened-out candidates, the generation prompts, and the
+  screening guideline.
+authors:
+  - family-names: "Yao"
+    given-names: "Jingyi"
+  - family-names: "Sun"
+    given-names: "Lei"
+  - family-names: "Zhang"
+    given-names: "Ting"
+  - family-names: "Chang"
+    given-names: "Xiangyu"
+  - family-names: "Zhang"
+    given-names: "Hangyang"
+  - family-names: "Zhu"
+    given-names: "Yihang"
+license: "CC-BY-NC-4.0"
+version: "1.0"
+date-released: "2026-11-29"
+keywords:
+  - large language models
+  - hallucination
+  - cultural alignment
+  - Chinese fixed expressions
+  - chengyu
+  - proverbs
+  - xiehouyu
+  - benchmark
+preferred-citation:
+  type: proceedings
+  title: >-
+    Beyond Factual Hallucinations: A Cognitive Reference Alignment Perspective on Large Language
+    Model Hallucinations
+  authors:
+    - family-names: "Yao"
+      given-names: "Jingyi"
+    - family-names: "Sun"
+      given-names: "Lei"
+    - family-names: "Zhang"
+      given-names: "Ting"
+    - family-names: "Chang"
+      given-names: "Xiangyu"
+    - family-names: "Zhang"
+      given-names: "Hangyang"
+    - family-names: "Zhu"
+      given-names: "Yihang"
+  collection-title: "Proceedings of the International Conference on Computer Supported Cooperative Work in Design (CSCWD)"
+  year: 2027

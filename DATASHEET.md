@@ -1,0 +1,153 @@
+# Datasheet — CaHEvaL v1.0
+
+Condensed datasheet following the structure of Gebru et al., *Datasheets for Datasets*. Sections that do not apply are
+marked accordingly rather than omitted, so that a reader can tell the difference between "not applicable" and "not
+documented".
+
+---
+
+## Motivation
+
+**For what purpose was the dataset created?** To evaluate whether large language models distinguish *linguistic
+plausibility* from *conventional authenticity* in Chinese fixed expressions, and to separate this failure — Cultural
+Alignment Hallucination (CAH), operationalized as false acceptance of a fabricated expression — from the failure to
+recognise an established expression (false rejection). The dataset also supports evaluation of knowledge alignment on the
+same expressions, so that the two alignment dimensions can be compared at the sample level.
+
+**Who created it and who funded it?** The authors of the accompanying paper. Funding information is given in the paper.
+
+**Any other comments?** The dataset is a diagnostic benchmark, not a training corpus. It contains deliberately fabricated
+expressions; this is by design and should not be read as annotation error.
+
+---
+
+## Composition
+
+**What do the instances represent?** Chinese fixed expressions. Each instance is one expression with its category, and,
+depending on the class, its meaning, its construction metadata, and its provenance.
+
+**How many instances are there?**
+
+| Class | Count | Notes |
+|---|---|---|
+| Authentic expressions | 300 | 100 chengyu, 100 proverbs, 100 xiehouyu |
+| Fabricated expressions | 1,106 | 12 subsets (3 categories × 4 strategies), 90–95 each |
+| Total released rows | 1,406 | `data/caheval_v1.csv` |
+| Candidates screened out to reach that count | 94 (7.83%) | listed with criterion and reason in `data/screening_removed_94.csv` |
+
+**Does the dataset contain all possible instances, or is it a sample?** It is a curated sample. The authentic set is
+selected from much larger lexical resources under explicit criteria (dictionary attestation, non-compositional meaning,
+no political provenance, frequency ranking, near-synonym de-duplication). The fabricated set is a sample of the
+generation model's output, selected for plausibility under ranking and coverage constraints.
+
+**What data does each instance consist of?** See `CODEBOOK.md` for the field dictionary and
+`supplementary/S1_collocation_scoring_and_coverage.md` for how each sample was produced (scoring, constraints,
+per-cell counts, screening). Raw data is text; no audio, image, or video.
+
+**Is there a label or target associated with each instance?** Yes: `label` (`authentic` / `fabricated`), `category`,
+`strategy`, and `human_verified` (the screening verdict under `annotation/guideline.md`; `1` for every released row).
+
+**Is any information missing?** Yes, by design:
+
+- `meaning` for authentic xiehouyu reproduces the conventional punchline where the upstream resource provides no
+  figurative gloss;
+- `paired_source_id` is empty for SM/CF, which are source-independent;
+- `human_verified` is `1` for all released rows; the `0` verdicts belong to the 94 candidates released separately.
+
+**Are relationships between instances made explicit?** Yes. Every WP/SI sample points to its source through
+`paired_source_id`, so an authentic expression and its corrupted versions can be analysed together. 278 of the 300
+authentic expressions retain a complete triple (authentic, WP, SI); 7 retain one source-based negative and 15 retain
+none, because WP and SI samples were removed together with their source triple at screening. `scripts/stats.py` prints
+the pairing status and the affected IDs.
+
+**Are there recommended data splits?** No fixed split. For a balanced evaluation condition, draw 25 fabricated samples per
+category × strategy cell (300 in total) to match the 300 authentic samples; a working example is in `README.md`.
+
+**Are there errors, sources of noise, or redundancies?** Known issues are listed under *Limitations* in `README.md`. The
+main ones: single generation model; collocation scores depend on the verification resources; SM/CF subsets have lower
+lexical plausibility than WP/SI under full-grid coverage, so strategy comparisons are confounded with plausibility.
+
+**Is the dataset self-contained?** Yes, apart from the lexical resource files used to reproduce the verification step,
+which are not redistributed; a manifest with their sizes and checksums is available from the authors on request.
+
+**Does it contain confidential, offensive, or personal data?** No personal data. No offensive content is intended; the
+fabricated expressions are ordinary cultural imagery. Some traditional imagery may be regionally specific.
+
+---
+
+## Collection Process
+
+**How was the data acquired?** The authentic set was collected programmatically from public lexical resources with
+rule-based filtering plus manual review. The fabricated set was generated by an LLM under fixed per-task prompts, then
+filtered automatically, verified against integrated lexical resources, and selected under ranking and coverage constraints.
+
+**Who collected the data, and how were they compensated?** The authors. Annotators were native Chinese speakers;
+compensation is described in the paper.
+
+**Over what timeframe?** 2026. The generation runs are timestamped in `construction/raw_generations_1200.jsonl.gz`.
+
+**Ethical review?** No human subjects; no IRB-relevant intervention.
+
+---
+
+## Preprocessing / Cleaning / Labeling
+
+**Was any preprocessing done?** Yes: punctuation and whitespace normalisation, removal of phonetic annotations for
+matching purposes, character-set validation, duplicate detection, and format validation per category (four characters for
+chengyu, two parts for xiehouyu). Details are in `README.md` §3.
+
+**Was the raw data saved?** Yes. All 3,600 candidates are in `data/candidates_3600.csv`; all 1,200 generation tasks and
+their verbatim prompts are in `construction/tasks_1200.jsonl.gz`; all raw model responses are in
+`construction/raw_generations_1200.jsonl.gz`.
+
+**Is the labeling done by humans or automatically?** Both, in sequence. Automatic filtering and resource verification
+remove candidates that are malformed, off-strategy, or attested (3,600 → 3,534). Selection then admits 1,200 under
+ranking and coverage constraints. Screening applies five criteria to each admitted candidate and removes 94, leaving
+1,106; every verdict and its reason is in `annotation/screening_record.csv`. Screening was a single pass — no
+independent second pass and no agreement statistic.
+
+**Is an annotation protocol provided?** Yes, a written guideline covering the five criteria, decision rules, worked
+examples, and prohibited practices.
+
+---
+
+## Uses
+
+**What tasks could the dataset be used for?** Measuring false acceptance and false rejection rates on fabricated versus
+authentic Chinese fixed expressions; measuring knowledge alignment on established expressions; analysing how fabrication
+strategy, category, and surface similarity relate to CAH; evaluating mitigation methods.
+
+**Is there anything that should be avoided?** Training or fine-tuning on the dataset; using the fabricated expressions as
+examples of incorrect Chinese; treating false acceptance and false rejection as interchangeable; using the dataset to
+judge individual speakers or communities.
+
+**Any risks?** The main risk is contamination: because the fabricated expressions are published here, a model trained after
+this release could memorize them. Evaluation of such models should check for contamination. A secondary risk is
+misreading the dataset as a prescriptive statement about "correct" Chinese; it records attestation, not correctness.
+
+---
+
+## Distribution
+
+**How will it be distributed?** As a public GitHub repository with versioned releases.
+
+**When, and under what license?** v1.0, 2026-11. Data under CC BY-NC 4.0; code under MIT.
+
+**Any IP-based or regulatory restrictions?** The authentic expressions derive from third-party lexical resources. Only the
+selected expressions and minimally necessary fields are redistributed. Users must obtain the upstream corpora from their
+original repositories under their own licenses.
+
+---
+
+## Maintenance
+
+**Who supports and maintains it?** The authors, via GitHub issues.
+
+**How can others contribute or report issues?** Open an issue. Corrections to individual samples are welcome if
+accompanied by evidence (dictionary entry or corpus attestation).
+
+**Will the dataset be updated?** Yes, if errors are reported. Changes will be versioned;
+the paper corresponds to the version described in `README.md` §*Relation to the Paper Version*.
+
+**Can others extend it?** Yes, under the same license, with attribution. Extensions should keep the `sample_id` scheme so
+that joins remain possible.
